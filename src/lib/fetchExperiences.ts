@@ -38,20 +38,25 @@ export type CurrentRole = Pick<
   '_id' | 'title' | 'company' | 'category' | 'companyLogo'
 >;
 
+// The end date alone decides, so a role drops off by itself once it passes
+const IS_CURRENT = '(!defined(endDate) || endDate >= $today)';
+const today = () => new Date().toISOString().slice(0, 10);
+
 export async function fetchCurrentRoles(): Promise<CurrentRole[]> {
-  return await client.fetch(`*[_type == "experience" && current == true] | order(orderRank) {
+  const query = `*[_type == "experience" && ${IS_CURRENT}] | order(orderRank) {
     _id,
     title,
     company,
     "category": coalesce(category, "work"),
     companyLogo
-  }`);
+  }`;
+
+  return await client.fetch(query, { today: today() });
 }
 
 export async function fetchExperiences(): Promise<Experience[]> {
   const query = `*[_type == "experience"] | order(
     coalesce(orderRank, "z"),
-    current desc,
     coalesce(endDate, "9999-12-31") desc,
     startDate desc
   ) {
@@ -64,11 +69,11 @@ export async function fetchExperiences(): Promise<Experience[]> {
     location,
     startDate,
     endDate,
-    current,
+    "current": ${IS_CURRENT},
     description,
     projects,
     orderRank
   }`;
 
-  return await client.fetch(query);
+  return await client.fetch(query, { today: today() });
 }

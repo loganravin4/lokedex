@@ -72,13 +72,16 @@ export default defineType({
       name: 'endDate',
       title: 'End Date',
       type: 'date',
-      description: 'Leave empty if currently working here',
+      description: 'Leave empty if ongoing. The role stops showing as current after this date.',
     }),
+    // Older docs still store this, and Studio flags it as unknown if undeclared
     defineField({
       name: 'current',
       title: 'Currently Working Here',
       type: 'boolean',
-      initialValue: false,
+      deprecated: {reason: 'The end date now decides whether a role is current'},
+      readOnly: true,
+      hidden: true,
     }),
     defineField({
       name: 'description',
@@ -120,13 +123,11 @@ export default defineType({
       company: 'company',
       startDate: 'startDate',
       endDate: 'endDate',
-      current: 'current',
     },
-    prepare({title, company, startDate, endDate, current}) {
-      const dates = current ? `${startDate} – Present` : endDate ? `${startDate} – ${endDate}` : startDate
+    prepare({title, company, startDate, endDate}) {
       return {
         title,
-        subtitle: `${company} · ${dates}`,
+        subtitle: `${company} · ${startDate} – ${endDate ?? 'Present'}`,
       }
     },
   },
