@@ -1,5 +1,8 @@
 import type { APIRoute } from 'astro';
+import { uniqueTracks } from '../../../lib/spotify';
 import { getSpotifyAccessToken, emptyJson } from '../../../lib/spotifyAuth';
+
+const RECENT_COUNT = 5;
 
 export const GET: APIRoute = async () => {
 
@@ -8,7 +11,8 @@ export const GET: APIRoute = async () => {
     if (!token.ok) return emptyJson();
     const access_token = token.accessToken;
 
-    const recentTracksResponse = await fetch('https://api.spotify.com/v1/me/player/recently-played?limit=5', {
+    // Spotify logs every replay and skip, so fetch the max to have enough left after deduping
+    const recentTracksResponse = await fetch('https://api.spotify.com/v1/me/player/recently-played?limit=50', {
       headers: {
         'Authorization': `Bearer ${access_token}`,
       },
@@ -37,7 +41,7 @@ export const GET: APIRoute = async () => {
       topArtists: topArtistsData?.items?.map((artist: any) => ({
         name: artist.name,
       })) || [],
-      recentTracks,
+      recentTracks: uniqueTracks(recentTracks).slice(0, RECENT_COUNT),
     };
 
     return new Response(JSON.stringify(stats), {

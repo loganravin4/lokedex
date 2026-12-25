@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import type { SpotifyTrack, SpotifyStats } from '../../lib/spotify';
+import { uniqueTracks, type SpotifyTrack, type SpotifyStats } from '../../lib/spotify';
 
 const IDLE_POLL_MS = 60_000;
 const MAX_PLAYING_POLL_MS = 30_000;
@@ -20,6 +20,7 @@ interface SpotifyWidgetProps {
 
 export default function SpotifyWidget({ offlineNote, topArtistFallback }: SpotifyWidgetProps) {
   const [currentlyPlaying, setCurrentlyPlaying] = useState<SpotifyTrack | null>(null);
+  const [pausedTrack, setPausedTrack] = useState<SpotifyTrack | null>(null);
   const [stats, setStats] = useState<SpotifyStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -67,6 +68,7 @@ export default function SpotifyWidget({ offlineNote, topArtistFallback }: Spotif
 
       if (cancelled) return;
       setCurrentlyPlaying(track);
+      setPausedTrack(playing && !playing.isPlaying ? playing : null);
       if (freshStats) setStats(freshStats);
       // Nothing playing and no stats means the API is down or unconfigured
       if (statsDue) setError(!track && !freshStats);
@@ -206,7 +208,8 @@ export default function SpotifyWidget({ offlineNote, topArtistFallback }: Spotif
   }
 
   const topArtist = stats?.topArtists?.[0]?.name;
-  const recent = stats?.recentTracks?.slice(0, 3) ?? [];
+  // Spotify only logs a song once it ends, so a paused one has to be added here
+  const recent = uniqueTracks([...(pausedTrack ? [pausedTrack] : []), ...(stats?.recentTracks ?? [])]).slice(0, 3);
 
   return (
     <Plate lamp="off" title="LISTENING LOG" aside="SPOTIFY">
