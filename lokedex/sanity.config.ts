@@ -4,6 +4,16 @@ import {visionTool} from '@sanity/vision'
 import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 import {schemaTypes} from './schemaTypes'
 
+/** One document each, always stored with its type name as its ID. */
+const SINGLETONS = [
+  {type: 'profile', title: 'Profile'},
+  {type: 'homePage', title: 'Home Page'},
+  {type: 'pageCopy', title: 'Page Copy'},
+]
+const singletonTypes = SINGLETONS.map(({type}) => type)
+
+const SINGLETON_ACTIONS = ['publish', 'discardChanges', 'restore']
+
 export default defineConfig({
   name: 'default',
   title: 'Lokedex',
@@ -17,6 +27,13 @@ export default defineConfig({
         S.list()
           .title('Content')
           .items([
+            ...SINGLETONS.map(({type, title}) =>
+              S.listItem()
+                .id(type)
+                .title(title)
+                .child(S.document().schemaType(type).documentId(type).title(title)),
+            ),
+            S.divider(),
             orderableDocumentListDeskItem({
               type: 'project',
               title: 'Projects',
@@ -41,7 +58,7 @@ export default defineConfig({
               context,
             }),
             ...S.documentTypeListItems().filter(
-              (item) => !['project', 'experience'].includes(item.getId() ?? ''),
+              (item) => !['project', 'experience', ...singletonTypes].includes(item.getId() ?? ''),
             ),
           ]),
     }),
@@ -50,5 +67,14 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
+  },
+
+  document: {
+    actions: (actions, {schemaType}) =>
+      singletonTypes.includes(schemaType)
+        ? actions.filter(({action}) => action && SINGLETON_ACTIONS.includes(action))
+        : actions,
+    newDocumentOptions: (options) =>
+      options.filter(({templateId}) => !singletonTypes.includes(templateId)),
   },
 })
