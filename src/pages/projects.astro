@@ -4,8 +4,9 @@ import Panel from '../components/ui/Panel.astro';
 import ProjectFilter from '../components/projects/ProjectFilter';
 import AnalyticsTracker from '../components/analytics/AnalyticsTracker';
 import { fetchProjects } from '../lib/fetchProjects';
+import { fetchSite } from '../lib/fetchSite';
 
-const projects = await fetchProjects();
+const [{ profile, copy }, projects] = await Promise.all([fetchSite(), fetchProjects()]);
 
 const transformedProjects = projects.map((project) => ({
   id: project._id,
@@ -18,13 +19,17 @@ const transformedProjects = projects.map((project) => ({
 }));
 ---
 
-<BaseLayout title="Complete Lokédex - Logan's Portfolio">
+<BaseLayout
+  title={copy.projects?.title}
+  description={copy.projects?.description}
+  profile={profile}
+>
   <AnalyticsTracker pageName="Projects" client:load />
 
   <main class="mx-auto max-w-6xl px-4 py-8 md:py-12 flex flex-col gap-10">
     <Panel title="COMPLETE LOKÉDEX" eyebrow={`${projects.length} ENTRIES`} tone="yellow">
       <p class="text-sm text-ink-soft mb-5">
-        Every project I've caught and trained. Filter by type below.
+        {copy.projects?.blurb}
       </p>
       <a
         href="/"

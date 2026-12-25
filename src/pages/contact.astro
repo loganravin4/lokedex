@@ -2,6 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Panel from '../components/ui/Panel.astro';
 import AnalyticsTracker from '../components/analytics/AnalyticsTracker';
+import { fetchSite } from '../lib/fetchSite';
+
+const { profile, copy } = await fetchSite();
 
 const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY;
 
@@ -16,13 +19,17 @@ const inputClass =
   'placeholder:text-ink-soft/60 focus:outline-none focus:border-dex-blue focus:bg-dex-yellow/15';
 ---
 
-<BaseLayout title="Contact - Logan's Lokédex">
+<BaseLayout
+  title={copy.contact?.title}
+  description={copy.contact?.description}
+  profile={profile}
+>
   <AnalyticsTracker pageName="Contact" client:load />
 
   <main class="mx-auto max-w-3xl px-4 py-8 md:py-12 flex flex-col gap-10">
     <Panel title="TRADE REQUEST" eyebrow="LINK CABLE READY" tone="yellow">
       <p class="text-sm text-ink-soft mb-5">
-        Interested in working together? Open a link and send a message.
+        {copy.contact?.blurb}
       </p>
       <a
         href="/"
@@ -49,7 +56,7 @@ const inputClass =
                 TRADE COMPLETE
               </p>
               <p class="font-data text-sm text-screen-2">
-                Thanks for reaching out! I'll get back to you as soon as possible.
+                {copy.contact?.successMessage ?? 'Thanks for reaching out!'}
               </p>
             </div>
           </div>
@@ -64,7 +71,7 @@ const inputClass =
 
         <div id="error-message" class="hidden mb-5 border-[3px] border-ink bg-dex-red px-4 py-3">
           <p class="font-data text-sm text-paper">
-            Something went wrong. Try again, or email me directly at loganravin4@gmail.com.
+            Something went wrong. Try again, or email me directly at {profile.email}.
           </p>
         </div>
 
@@ -132,10 +139,10 @@ const inputClass =
             OR REACH OUT DIRECTLY
           </p>
           <a
-            href="mailto:loganravin4@gmail.com"
+            href={`mailto:${profile.email}`}
             class="inline-flex items-center min-h-11 py-2 font-data text-base text-dex-blue underline underline-offset-2 decoration-2 hover:bg-dex-blue hover:text-paper"
           >
-            loganravin4@gmail.com
+            {profile.email}
           </a>
         </div>
       </div>

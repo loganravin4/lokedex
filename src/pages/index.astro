@@ -1,14 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Panel from '../components/ui/Panel.astro';
+import RichText from '../components/ui/RichText.astro';
 import TypeChip from '../components/ui/TypeChip.astro';
 import PokedexCard from '../components/projects/PokedexCard';
 import DexEntry from '../components/features/DexEntry';
 import SpotifyWidget from '../components/features/SpotifyWidget';
 import AnalyticsTracker from '../components/analytics/AnalyticsTracker';
 import { fetchFeaturedProjects } from '../lib/fetchProjects';
+import { fetchHomePage, fetchSite } from '../lib/fetchSite';
+import { urlFor } from '../lib/sanity';
 
-const projects = await fetchFeaturedProjects();
+const [{ profile, copy }, home, projects] = await Promise.all([
+  fetchSite(),
+  fetchHomePage(),
+  fetchFeaturedProjects(),
+]);
 
 const transformedProjects = projects.map((project) => ({
   id: project._id,
@@ -21,58 +28,21 @@ const transformedProjects = projects.map((project) => ({
   github: project.github,
 }));
 
-const techStack = [
-  { type: 'electric', tech: 'TypeScript' },
-  { type: 'water', tech: 'React' },
-  { type: 'fire', tech: 'Node.js' },
-  { type: 'grass', tech: 'Python' },
-  { type: 'psychic', tech: 'SQL' },
-  { type: 'dragon', tech: 'Java' },
-  { type: 'steel', tech: 'C/C++' },
-  { type: 'ghost', tech: 'AWS' },
-  { type: 'fairy', tech: 'Docker' },
-  { type: 'ice', tech: 'Astro' },
-  { type: 'fighting', tech: 'Git' },
-  { type: 'rock', tech: 'Linux' },
-];
+const { titles = [], techStack = [] } = home;
 
-const titles = [
-  'Full-Stack Developer',
-  'Backend Engineer',
-  'Software Engineer',
-  'Technical Lead',
-  'Embedded Software Engineer',
-  'AI Engineer',
-  'Data Engineer',
-  'Pokémon Trainer',
-  'Mario Kart Speedrunner',
-  "The Weeknd's Biggest Fan",
-  'BTS Army',
-  'Gym Rat',
-  'Cheese Pizza Lover',
-  'Technical Problem Solver',
-  'GOAT',
-  'Karaoke Machine',
-  'Project-Based Learner',
-  'Nintendo Fanatic',
-  'Your Next Partner',
-];
+const headshotUrl = profile.headshot?.asset
+  ? urlFor(profile.headshot).width(1024).height(1024).auto('format').url()
+  : undefined;
 ---
 
-<BaseLayout title="Logan's Lokédex - Gotta Code 'Em All!">
+<BaseLayout title={copy.home?.title} description={copy.home?.description} profile={profile}>
   <AnalyticsTracker pageName="Home" client:load />
 
   <main class="mx-auto max-w-6xl px-4 py-8 md:py-12 flex flex-col gap-14 md:gap-20">
-    <DexEntry titles={titles} client:load />
+    <DexEntry titles={titles} profile={profile} headshotUrl={headshotUrl} client:load />
 
     <Panel title="WELCOME" eyebrow="README" tone="ink">
-      <p class="text-base md:text-lg leading-relaxed text-ink">
-        Welcome to the <span class="font-display text-sm text-dex-red">LOKÉDEX</span>.
-        Get it? My name is <strong class="font-semibold">Logan</strong>, I love
-        <strong class="font-semibold">Pokémon</strong>, and this is my take on the
-        <strong class="font-semibold text-dex-red">Pokédex</strong>: a collection of projects,
-        experiences, and skills I've caught and trained. Gotta code 'em all!
-      </p>
+      <RichText value={home.welcome} class="text-base md:text-lg" />
     </Panel>
 
     <!-- Tech stack: static chips, zero JS -->
@@ -82,12 +52,11 @@ const titles = [
       id="skills"
       tone="yellow"
     >
-      <p class="text-sm text-ink-soft mb-6">Technologies I've caught and trained.</p>
-      <!-- 12 entries: 2/3/4/6 columns all divide evenly, so no orphan row -->
+      <p class="text-sm text-ink-soft mb-6">{home.techStackBlurb}</p>
       <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 list-none p-0 m-0">
         {techStack.map((item) => (
           <li class="flex">
-            <TypeChip type={item.type} tech={item.tech} />
+            <TypeChip type={item.type} tech={item.name} />
           </li>
         ))}
       </ul>
@@ -99,7 +68,7 @@ const titles = [
       id="projects"
       tone="yellow"
     >
-      <p class="text-sm text-ink-soft mb-7">The Elite Four of my portfolio.</p>
+      <p class="text-sm text-ink-soft mb-7">{home.projectsBlurb}</p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         {transformedProjects.map((project, index) => (
@@ -118,53 +87,24 @@ const titles = [
     </Panel>
 
     <Panel title="ABOUT THE TRAINER" eyebrow="BIO" id="about" tone="blue">
-      <div class="max-w-[68ch] flex flex-col gap-4 text-ink leading-relaxed">
-        <p>
-          Hey! I'm Logan, an Honors Computer Engineering and Computer Science student at
-          Northeastern University.
-        </p>
-        <p>
-          I'm an incoming Software Engineer Co-op at MORSE Corp, where I'll be contributing to the
-          best-in-class technical solutions for difficult multidisciplinary problems in the U.S.
-          national security ecosystem. I'm also a Member of Technical Staff at CampusGTM, a
-          Full-stack AI SaaS for campus ambassador programs.
-        </p>
-        <p>
-          I've previously worked as a Software Engineer at NExT Consulting, both as a co-op and
-          part-time. I contributed to building innovative software solutions for external clients,
-          including an AI Chief-of-Staff and a data analytics platform. I also served as a Teaching
-          Assistant for Introduction to Databases (CS3200) and Fundamentals of Computer Science
-          (CS2500).
-        </p>
-        <p>
-          On campus, I serve as a Software Engineer at Generate Product Development Studio and the
-          Head of Digital Innovation at the Student Government Association.
-        </p>
-        <p>
-          When I'm not coding, you'll find me weightlifting, going on long walks with no
-          destination, gaming on Mario Kart or Pokémon, or vibing with my 76,533 minutes on Spotify
-          (will almost ALWAYS be either The Weeknd or BTS).
-        </p>
-      </div>
+      <RichText value={home.bio} class="max-w-[68ch]" />
 
       <div class="mt-8">
-        <SpotifyWidget client:idle />
+        <SpotifyWidget {...copy.spotify} client:idle />
       </div>
 
       <div class="mt-8 pt-7 border-t-[3px] border-ink">
         <h3 class="font-display text-[0.7rem] tracking-[0.2em] text-ink-soft mb-4">EDUCATION</h3>
         <div class="bg-paper-2 border-[3px] border-ink p-4">
-          <p class="font-display text-xs text-ink mb-2">NORTHEASTERN UNIVERSITY</p>
-          <p class="font-data text-sm text-ink-soft">
-            BSCmpE Computer Engineering &amp; Computer Science (Honors)
-          </p>
-          <p class="font-data text-sm text-ink-soft">GPA: 3.9/4.0</p>
+          <p class="font-display text-xs text-ink mb-2">{profile.school?.toUpperCase()}</p>
+          <p class="font-data text-sm text-ink-soft">{profile.degree}</p>
+          {profile.gpa && <p class="font-data text-sm text-ink-soft">GPA: {profile.gpa}/4.0</p>}
         </div>
       </div>
 
       <div class="flex flex-wrap gap-3 mt-8">
         <a
-          href="https://github.com/loganravin4"
+          href={profile.github}
           target="_blank"
           rel="noopener noreferrer"
           data-track-external="github"
@@ -177,7 +117,7 @@ const titles = [
         </a>
 
         <a
-          href="https://www.linkedin.com/in/logan-ravinuthala/"
+          href={profile.linkedin}
           target="_blank"
           rel="noopener noreferrer"
           data-track-external="linkedin"

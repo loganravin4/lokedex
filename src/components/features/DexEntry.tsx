@@ -1,26 +1,36 @@
 import { useCallback, useState } from 'react';
 import TypingTitle from './TypingTitle';
+import type { Profile } from '../../lib/fetchSite';
 
 interface DexEntryProps {
   titles: string[];
+  profile: Profile;
+  headshotUrl?: string;
 }
 
-/** Trainer card rows. Values are spelled out, never abbreviated. */
-const STATS: Array<[string, string]> = [
-  ['NAME', 'Logan Ravinuthala'],
-  ['SCHOOL', 'Northeastern University'],
-  ['MAJOR', 'Computer Engineering & Computer Science'],
-  ['GRADUATION', 'May 2027'],
-  ['GPA', '3.9 / 4.0'],
-  ['LEVEL', '100'],
-];
+/** Trainer card rows; anything left empty in Sanity is skipped. */
+const statRows = (p: Profile) =>
+  [
+    ['NAME', p.name],
+    ['SCHOOL', p.school],
+    ['MAJOR', p.major],
+    ['GRADUATION', p.graduation],
+    ['GPA', p.gpa && `${p.gpa} / 4.0`],
+    ...(p.extraStats ?? []).map(({ label, value }) => [label.toUpperCase(), value]),
+  ].filter((row): row is [string, string] => Boolean(row[1]));
 
 /** Sections the D-pad steps through, in page order. */
 const SECTIONS = ['skills', 'projects', 'about'];
 
 const NAV_OFFSET = 96;
 
-export default function DexEntry({ titles }: DexEntryProps) {
+export default function DexEntry({
+  titles,
+  profile,
+  headshotUrl = '/headshot.png',
+}: DexEntryProps) {
+  const stats = statRows(profile);
+  const [firstName, ...otherNames] = profile.name.toUpperCase().split(' ');
   const [jump, setJump] = useState(0);
   const [scanning, setScanning] = useState(true);
 
@@ -70,8 +80,8 @@ export default function DexEntry({ titles }: DexEntryProps) {
             <div className="relative aspect-square w-full bg-screen-0 overflow-hidden">
               {/* Clear photo underneath; the scan layer retracts off the top */}
               <img
-                src="/headshot.png"
-                alt="Logan Ravinuthala"
+                src={headshotUrl}
+                alt={profile.name}
                 width={512}
                 height={512}
                 className="absolute inset-0 w-full h-full object-cover"
@@ -90,7 +100,7 @@ export default function DexEntry({ titles }: DexEntryProps) {
                 aria-hidden="true"
               >
                 <img
-                  src="/headshot.png"
+                  src={headshotUrl}
                   alt=""
                   width={512}
                   height={512}
@@ -237,9 +247,9 @@ export default function DexEntry({ titles }: DexEntryProps) {
           <p className="font-display text-[0.6rem] tracking-[0.25em] text-ink-soft mb-2">TRAINER</p>
 
           <h2 className="font-display text-xl sm:text-2xl lg:text-3xl tracking-[0.02em] text-ink mb-4 leading-[1.25]">
-            LOGAN
+            {firstName}
             <br />
-            RAVINUTHALA
+            {otherNames.join(' ')}
           </h2>
 
           <div className="bg-ink p-2 mb-5">
@@ -266,11 +276,11 @@ export default function DexEntry({ titles }: DexEntryProps) {
               <p className="font-display text-[0.6rem] tracking-[0.18em] text-ink">TRAINER CARD</p>
             </div>
             <dl className="bg-dex-yellow/25">
-              {STATS.map(([k, v], i) => (
+              {stats.map(([k, v], i) => (
                 <div
                   key={k}
                   className={`flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-3 py-2 ${
-                    i < STATS.length - 1 ? 'border-b-2 border-ink/20' : ''
+                    i < stats.length - 1 ? 'border-b-2 border-ink/20' : ''
                   }`}
                 >
                   <dt className="font-display text-[0.5rem] tracking-[0.15em] text-ink-soft w-24 shrink-0">

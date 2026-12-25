@@ -1,0 +1,25 @@
+---
+import { toHTML } from '@portabletext/to-html';
+import type { PortableTextBlock } from '@portabletext/types';
+
+interface Props {
+  value?: PortableTextBlock[];
+  class?: string;
+}
+const { value = [], class: className = '' } = Astro.props;
+
+const html = toHTML(value, {
+  components: {
+    marks: {
+      strong: ({ children }) => `<strong class="font-semibold">${children}</strong>`,
+      red: ({ children }) => `<span class="text-dex-red">${children}</span>`,
+      pixel: ({ children }) => `<span class="font-display text-sm">${children}</span>`,
+    },
+  },
+});
+---
+
+<div
+  class={`flex flex-col gap-4 leading-relaxed text-ink [&_a]:text-dex-blue [&_a]:underline [&_a]:underline-offset-2 ${className}`}
+  set:html={html}
+/>

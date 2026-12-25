@@ -13,7 +13,12 @@ const getJson = <T,>(url: string): Promise<T | null | undefined> =>
     .then((res) => (res.ok ? res.json() : undefined))
     .catch(() => undefined);
 
-export default function SpotifyWidget() {
+interface SpotifyWidgetProps {
+  offlineNote?: string;
+  topArtistFallback?: string;
+}
+
+export default function SpotifyWidget({ offlineNote, topArtistFallback }: SpotifyWidgetProps) {
   const [currentlyPlaying, setCurrentlyPlaying] = useState<SpotifyTrack | null>(null);
   const [stats, setStats] = useState<SpotifyStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -116,7 +121,9 @@ export default function SpotifyWidget() {
     return (
       <Plate lamp="off" title="SPOTIFY" aside="OFFLINE">
         <p className="font-body font-bold text-ink">Spotify listening stats</p>
-        <p className="font-data text-xs sm:text-sm text-ink-soft mt-1">(will almost ALWAYS be The Weeknd)</p>
+        {offlineNote && (
+          <p className="font-data text-xs sm:text-sm text-ink-soft mt-1">{offlineNote}</p>
+        )}
       </Plate>
     );
   }
@@ -205,7 +212,7 @@ export default function SpotifyWidget() {
     <Plate lamp="off" title="LISTENING LOG" aside="SPOTIFY">
       <div className="flex items-baseline gap-x-3 gap-y-1 flex-wrap">
         <span className="font-display text-[0.55rem] tracking-[0.15em] text-ink-soft">TOP ARTIST</span>
-        <span className="font-body font-bold text-ink">{topArtist ?? 'The Weeknd, probably'}</span>
+        <span className="font-body font-bold text-ink">{topArtist ?? topArtistFallback ?? 'Unknown'}</span>
       </div>
 
       {recent.length > 0 && (

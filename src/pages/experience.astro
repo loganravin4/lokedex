@@ -4,32 +4,37 @@ import Panel from '../components/ui/Panel.astro';
 import ExperienceCard from '../components/features/ExperienceCard';
 import AnalyticsTracker from '../components/analytics/AnalyticsTracker';
 import { fetchExperiences } from '../lib/fetchExperiences';
+import { fetchSite } from '../lib/fetchSite';
 
-const experiences = await fetchExperiences();
+const [{ profile, copy }, experiences] = await Promise.all([fetchSite(), fetchExperiences()]);
 
 const sections = [
   {
     id: 'work',
     heading: 'WORK EXPERIENCE',
-    blurb: 'Co-ops, internships, and paid roles',
+    blurb: copy.experience?.workBlurb,
     entries: experiences.filter((e) => e.category !== 'campus'),
   },
   {
     id: 'campus',
     heading: 'CAMPUS & CLUBS',
-    blurb: 'Student orgs, studios, and clubs at Northeastern',
+    blurb: copy.experience?.campusBlurb,
     entries: experiences.filter((e) => e.category === 'campus'),
   },
 ].filter((section) => section.entries.length > 0);
 ---
 
-<BaseLayout title="Gym Badges - Logan's Lokédex">
+<BaseLayout
+  title={copy.experience?.title}
+  description={copy.experience?.description}
+  profile={profile}
+>
   <AnalyticsTracker pageName="Experience" client:load />
 
   <main class="mx-auto max-w-5xl px-4 py-8 md:py-12 flex flex-col gap-10">
     <Panel title="GYM BADGES" eyebrow={`${experiences.length} EARNED`} tone="yellow">
       <p class="text-sm text-ink-soft mb-5">
-        My professional journey through different teams and organizations.
+        {copy.experience?.blurb}
       </p>
       <a
         href="/"
