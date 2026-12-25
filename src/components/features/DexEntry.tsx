@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import TypingTitle from './TypingTitle';
 import type { Profile } from '../../lib/fetchSite';
 
@@ -24,15 +24,30 @@ const SECTIONS = ['skills', 'projects', 'about'];
 
 const NAV_OFFSET = 96;
 
+const LOCAL_HEADSHOT = '/headshot.png';
+
 export default function DexEntry({
   titles,
   profile,
-  headshotUrl = '/headshot.png',
+  headshotUrl = LOCAL_HEADSHOT,
 }: DexEntryProps) {
   const stats = statRows(profile);
   const [firstName, ...otherNames] = profile.name.toUpperCase().split(' ');
   const [jump, setJump] = useState(0);
   const [scanning, setScanning] = useState(true);
+  const [photo, setPhoto] = useState(headshotUrl);
+  const photoRef = useRef<HTMLImageElement>(null);
+
+  const fallBackPhoto = useCallback(
+    () => setPhoto((src) => (src === headshotUrl && src !== LOCAL_HEADSHOT ? LOCAL_HEADSHOT : '/favicon.svg')),
+    [headshotUrl]
+  );
+
+  // An image that failed before hydration never fires onError
+  useEffect(() => {
+    const img = photoRef.current;
+    if (img?.complete && img.naturalWidth === 0) fallBackPhoto();
+  }, [fallBackPhoto]);
 
   const goSection = useCallback((dir: 1 | -1) => {
     const els = SECTIONS.map((id) => document.getElementById(id)).filter(
@@ -80,16 +95,13 @@ export default function DexEntry({
             <div className="relative aspect-square w-full bg-screen-0 overflow-hidden">
               {/* Clear photo underneath; the scan layer retracts off the top */}
               <img
-                src={headshotUrl}
+                ref={photoRef}
+                src={photo}
                 alt={profile.name}
                 width={512}
                 height={512}
                 className="absolute inset-0 w-full h-full object-cover"
-                onError={(e) => {
-                  const el = e.currentTarget;
-                  el.onerror = null;
-                  el.src = '/favicon.svg';
-                }}
+                onError={fallBackPhoto}
               />
 
               <div
@@ -100,7 +112,7 @@ export default function DexEntry({
                 aria-hidden="true"
               >
                 <img
-                  src={headshotUrl}
+                  src={photo}
                   alt=""
                   width={512}
                   height={512}
