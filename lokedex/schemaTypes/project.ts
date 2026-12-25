@@ -8,6 +8,15 @@ export default defineType({
   orderings: [orderRankOrdering],
   fields: [
     orderRankField({type: 'project', newItemPosition: 'before'}),
+    // Older docs still store this, and Studio flags it as unknown if undeclared
+    defineField({
+      name: 'order',
+      title: 'Display Order',
+      type: 'number',
+      deprecated: {reason: 'Replaced by drag-and-drop ordering'},
+      readOnly: true,
+      hidden: true,
+    }),
     defineField({
       name: 'name',
       title: 'Project Name',
