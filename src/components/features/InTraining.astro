@@ -1,0 +1,49 @@
+---
+import type { CurrentProject } from '../../lib/fetchProjects';
+
+interface Props {
+  projects: CurrentProject[];
+}
+
+const projects = Astro.props.projects.map((project) => {
+  const url = project.link ?? project.github;
+  return {
+    ...project,
+    // Full descriptions make this column taller than the bio
+    blurb: project.shortDescription?.split(/(?<=[.!?])\s/)[0],
+    href: url ?? '/projects',
+    external: Boolean(url),
+    action: project.link ? 'demo' : project.github ? 'github' : 'view',
+  };
+});
+---
+
+<aside class="bg-paper-2 border-[3px] border-ink" aria-labelledby="training-heading">
+  <div class="flex items-baseline gap-3 px-4 py-2.5 bg-ink text-paper">
+    <h3 id="training-heading" class="font-display text-[0.6rem] sm:text-xs tracking-[0.18em]">IN TRAINING</h3>
+    <span class="ml-auto font-data text-[0.7rem] tabular-nums opacity-80">
+      {projects.length} {projects.length === 1 ? 'PROJECT' : 'PROJECTS'}
+    </span>
+  </div>
+
+  <ul class="flex flex-col gap-2.5 list-none p-3 m-0">
+    {projects.map((project) => (
+      <li>
+        <a
+          href={project.href}
+          target={project.external ? '_blank' : undefined}
+          rel={project.external ? 'noopener noreferrer' : undefined}
+          data-track-project={project.name}
+          data-track-action={project.action}
+          class="block p-3 bg-paper border-[3px] border-ink text-ink hover:bg-dex-yellow"
+        >
+          <span class="flex items-start gap-2 font-semibold text-sm leading-snug">
+            <span class="min-w-0 break-words">{project.name}</span>
+            {project.external && <span class="ml-auto shrink-0" aria-hidden="true">&#8599;</span>}
+          </span>
+          <span class="block text-xs text-ink-soft leading-relaxed mt-1 break-words">{project.blurb}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>

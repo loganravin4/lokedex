@@ -90,6 +90,13 @@ export default defineType({
       type: 'boolean',
       initialValue: false,
     }),
+    defineField({
+      name: 'inProgress',
+      title: 'Currently Working On',
+      type: 'boolean',
+      description: 'Lists this under "In Training" on the home page, which shows the first 3',
+      initialValue: false,
+    }),
   ],
   preview: {
     select: {

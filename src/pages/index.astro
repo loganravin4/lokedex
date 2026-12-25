@@ -5,19 +5,21 @@ import RichText from '../components/ui/RichText.astro';
 import TypeChip from '../components/ui/TypeChip.astro';
 import PokedexCard from '../components/projects/PokedexCard';
 import CurrentParty from '../components/features/CurrentParty.astro';
+import InTraining from '../components/features/InTraining.astro';
 import DexEntry from '../components/features/DexEntry';
 import SpotifyWidget from '../components/features/SpotifyWidget';
 import AnalyticsTracker from '../components/analytics/AnalyticsTracker';
 import { fetchCurrentRoles } from '../lib/fetchExperiences';
-import { fetchFeaturedProjects } from '../lib/fetchProjects';
+import { fetchCurrentProjects, fetchFeaturedProjects } from '../lib/fetchProjects';
 import { fetchHomePage, fetchSite } from '../lib/fetchSite';
 import { urlFor } from '../lib/sanity';
 
-const [{ profile, copy }, home, projects, currentRoles] = await Promise.all([
+const [{ profile, copy }, home, projects, currentRoles, currentProjects] = await Promise.all([
   fetchSite(),
   fetchHomePage(),
   fetchFeaturedProjects(),
   fetchCurrentRoles(),
+  fetchCurrentProjects(),
 ]);
 
 const transformedProjects = projects.map((project) => ({
@@ -92,9 +94,10 @@ const headshotUrl = profile.headshot?.asset
     <Panel title="ABOUT THE TRAINER" eyebrow="BIO" id="about" tone="blue">
       <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
         <RichText value={home.bio} class="max-w-[68ch] min-w-0" />
-        {currentRoles.length > 0 && (
-          <div class="w-full lg:w-80 shrink-0">
-            <CurrentParty roles={currentRoles} />
+        {(currentRoles.length > 0 || currentProjects.length > 0) && (
+          <div class="w-full lg:w-80 shrink-0 flex flex-col gap-6">
+            {currentRoles.length > 0 && <CurrentParty roles={currentRoles} />}
+            {currentProjects.length > 0 && <InTraining projects={currentProjects} />}
           </div>
         )}
       </div>
