@@ -77,8 +77,9 @@ export default function PokedexCard({ project, index }: PokedexCardProps) {
     inside.current = true;
   };
 
+  // Both faces share one grid cell, so the card is as tall as the longer one
   const faceBase =
-    'absolute inset-0 flex flex-col bg-paper border-[3px] border-ink [backface-visibility:hidden] transition-transform duration-[250ms] ease-out';
+    '[grid-area:1/1] min-w-0 flex flex-col bg-paper border-[3px] border-ink [backface-visibility:hidden] transition-transform duration-[250ms] ease-out';
 
   const header = (right: React.ReactNode) => (
     <div className="border-b-[3px] border-ink">
@@ -93,10 +94,10 @@ export default function PokedexCard({ project, index }: PokedexCardProps) {
   );
 
   return (
-    <div className="reveal-band">
+    <div className="reveal-band h-full">
       <div
         ref={cardRef}
-        className="group relative h-[23rem] sm:h-[22rem] [perspective:1200px] cursor-pointer"
+        className="group relative grid grid-cols-1 h-full min-h-[23rem] sm:min-h-[22rem] [perspective:1200px] cursor-pointer"
         onClick={toggle}
         onMouseEnter={(e) => {
           track(e.clientX, e.clientY);
@@ -113,7 +114,7 @@ export default function PokedexCard({ project, index }: PokedexCardProps) {
         }}
       >
         <div
-          className="relative h-full w-full [transform-style:preserve-3d] card-flip"
+          className="relative grid grid-cols-1 w-full [transform-style:preserve-3d] card-flip"
           style={{ transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}
         >
           <div
@@ -142,7 +143,7 @@ export default function PokedexCard({ project, index }: PokedexCardProps) {
                 {project.name}
               </h3>
 
-              <p className="text-sm text-ink-soft leading-relaxed mb-4 overflow-hidden">
+              <p className="text-sm text-ink-soft leading-relaxed mb-4">
                 {project.shortDescription ?? project.description}
               </p>
 
