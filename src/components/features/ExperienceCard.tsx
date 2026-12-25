@@ -40,7 +40,8 @@ export default function ExperienceCard({
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    // Sanity dates parse as UTC midnight, which is the previous day in the US
+    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
   };
 
   const dateRange = `${formatDate(startDate)} — ${
