@@ -1,0 +1,66 @@
+---
+import type { CurrentRole } from '../../lib/fetchExperiences';
+import { urlFor } from '../../lib/sanity';
+
+interface Props {
+  roles: CurrentRole[];
+}
+
+const PARTY_SIZE = 6;
+
+const party = Astro.props.roles.slice(0, PARTY_SIZE).map((role) => ({
+  ...role,
+  // Past titles belong on the Experience page, not in a list of current roles
+  title: role.title.replace(/\s*\(Prev\..*\)\s*$/i, ''),
+  logoUrl: role.companyLogo?.asset && urlFor(role.companyLogo).width(96).height(96).url(),
+}));
+const emptySlots = Array.from({ length: PARTY_SIZE - party.length });
+---
+
+<aside class="bg-paper-2 border-[3px] border-ink" aria-labelledby="party-heading">
+  <div class="flex items-baseline gap-3 px-4 py-2.5 bg-ink text-paper">
+    <h3 id="party-heading" class="font-display text-[0.6rem] sm:text-xs tracking-[0.18em]">CURRENT PARTY</h3>
+    <span class="ml-auto font-data text-[0.7rem] tabular-nums opacity-80" aria-hidden="true">
+      {party.length}/{PARTY_SIZE}
+    </span>
+  </div>
+
+  <ul class="flex flex-col gap-2.5 list-none p-3 m-0">
+    {party.map((role) => (
+      <li>
+        <a
+          href={`/experience#${role.category}`}
+          data-track-cta="Current Party"
+          class="flex items-center gap-3 p-2.5 min-h-[4.5rem] bg-paper border-[3px] border-ink text-ink hover:bg-dex-yellow"
+        >
+          {role.logoUrl ? (
+            <img
+              src={role.logoUrl}
+              alt=""
+              width={48}
+              height={48}
+              loading="lazy"
+              class="w-12 h-12 shrink-0 object-contain bg-paper border-2 border-ink p-1"
+            />
+          ) : (
+            <span class="w-12 h-12 shrink-0 flex items-center justify-center bg-paper-3 border-2 border-ink font-display text-sm" aria-hidden="true">
+              {role.company.charAt(0)}
+            </span>
+          )}
+          <span class="min-w-0">
+            <span class="block font-semibold text-sm leading-snug break-words">{role.title}</span>
+            <span class="block font-data text-xs text-ink-soft leading-snug mt-1 break-words">{role.company}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+    {emptySlots.map(() => (
+      <li
+        class="hidden lg:flex items-center justify-center min-h-9 border-[3px] border-dashed border-ink/25 font-display text-[0.55rem] tracking-[0.18em] text-ink-soft"
+        aria-hidden="true"
+      >
+        EMPTY SLOT
+      </li>
+    ))}
+  </ul>
+</aside>

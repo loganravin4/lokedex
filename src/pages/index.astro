@@ -4,17 +4,20 @@ import Panel from '../components/ui/Panel.astro';
 import RichText from '../components/ui/RichText.astro';
 import TypeChip from '../components/ui/TypeChip.astro';
 import PokedexCard from '../components/projects/PokedexCard';
+import CurrentParty from '../components/features/CurrentParty.astro';
 import DexEntry from '../components/features/DexEntry';
 import SpotifyWidget from '../components/features/SpotifyWidget';
 import AnalyticsTracker from '../components/analytics/AnalyticsTracker';
+import { fetchCurrentRoles } from '../lib/fetchExperiences';
 import { fetchFeaturedProjects } from '../lib/fetchProjects';
 import { fetchHomePage, fetchSite } from '../lib/fetchSite';
 import { urlFor } from '../lib/sanity';
 
-const [{ profile, copy }, home, projects] = await Promise.all([
+const [{ profile, copy }, home, projects, currentRoles] = await Promise.all([
   fetchSite(),
   fetchHomePage(),
   fetchFeaturedProjects(),
+  fetchCurrentRoles(),
 ]);
 
 const transformedProjects = projects.map((project) => ({
@@ -87,7 +90,14 @@ const headshotUrl = profile.headshot?.asset
     </Panel>
 
     <Panel title="ABOUT THE TRAINER" eyebrow="BIO" id="about" tone="blue">
-      <RichText value={home.bio} class="max-w-[68ch]" />
+      <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
+        <RichText value={home.bio} class="max-w-[68ch] min-w-0" />
+        {currentRoles.length > 0 && (
+          <div class="w-full lg:w-80 shrink-0">
+            <CurrentParty roles={currentRoles} />
+          </div>
+        )}
+      </div>
 
       <div class="mt-8">
         <SpotifyWidget {...copy.spotify} client:idle />

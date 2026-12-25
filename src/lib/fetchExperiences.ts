@@ -33,6 +33,21 @@ export interface Experience {
   orderRank?: string;
 }
 
+export type CurrentRole = Pick<
+  Experience,
+  '_id' | 'title' | 'company' | 'category' | 'companyLogo'
+>;
+
+export async function fetchCurrentRoles(): Promise<CurrentRole[]> {
+  return await client.fetch(`*[_type == "experience" && current == true] | order(orderRank) {
+    _id,
+    title,
+    company,
+    "category": coalesce(category, "work"),
+    companyLogo
+  }`);
+}
+
 export async function fetchExperiences(): Promise<Experience[]> {
   const query = `*[_type == "experience"] | order(
     coalesce(orderRank, "z"),
